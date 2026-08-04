@@ -17,10 +17,28 @@ Automates generation of X12 claim batches for encounters that are ready to bill,
 
 ## Compatibility
 
-- OpenEMR **7.0.x** custom modules path
-- Relies on core `OpenEMR\Billing\BillingProcessor\BillingProcessor`
-- PHP 8.x recommended (uses typed properties in services)
-- Multi-site: CLI requires an explicit site id; background service uses the site context of the runner
+| Target | Status |
+|--------|--------|
+| **OpenEMR 7.0.x** (including 7.0.2 / 7.0.3) | **Supported** — this release is built for the 7.0 custom-modules runtime |
+| OpenEMR **8.0+** (including 8.2.0) | **Not supported / not tested** |
+
+### Why 7.0.x only
+
+This module uses the OpenEMR **7.0.x** application patterns:
+
+- `require` of `interface/globals.php`
+- Direct `$_SESSION` access for CLI automation (`authUser`, site context)
+- `$GLOBALS` values such as `OE_SITE_DIR` and `kernel`
+- Legacy SQL helpers (`sqlQuery` / `sqlStatement` / `sqlFetchArray`)
+- Core `OpenEMR\Billing\BillingProcessor\BillingProcessor` as shipped with 7.0.x
+
+OpenEMR **8.x** is moving to a global-bag / session-wrapper model and away from including `globals.php` in application scripts. A future major release (for example **v2.x** on an `openemr-8` branch) is the right place for those APIs—not this 1.1.x line.
+
+### Runtime notes (7.0.x)
+
+- Install path: `interface/modules/custom_modules/oe-auto-claim-batch-generator`
+- PHP **8.1+** recommended (typed properties in services)
+- Multi-site: CLI requires `-s <site_id>`; background service uses the runner’s site context
 
 ## Installation
 
