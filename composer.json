@@ -1,0 +1,27 @@
+{
+    "name": "juggernautsei/oe-auto-claim-batch-generator",
+    "description": "OpenEMR module that automatically batches ready claims via BillingProcessor and background services",
+    "type": "openemr-module",
+    "license": "GPL-3.0-only",
+    "authors": [
+        {
+            "name": "Sherwin Gaddis",
+            "email": "sherwingaddis@gmail.com"
+        }
+    ],
+    "keywords": [
+        "openemr",
+        "openemr-module",
+        "billing",
+        "claims",
+        "x12"
+    ],
+    "require": {
+        "php": ">=8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Juggernaut\\Module\\ClaimBatcher\\": "src/"
+        }
+    }
+}
