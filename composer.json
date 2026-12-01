@@ -1,6 +1,6 @@
 {
     "name": "juggernautsei/oe-auto-claim-batch-generator",
-    "description": "OpenEMR module that automatically batches ready claims via BillingProcessor and background services",
+    "description": "OpenEMR 8.x module that automatically batches ready claims via BillingProcessor and background services",
     "type": "openemr-module",
     "license": "GPL-3.0-only",
     "authors": [
@@ -10,10 +10,11 @@
         }
     ],
     "keywords": [
-        "openemr",
-        "openemr-module",
         "billing",
         "claims",
+        "openemr",
+        "openemr-8",
+        "openemr-module",
         "x12"
     ],
     "require": {
@@ -23,5 +24,13 @@
         "psr-4": {
             "Juggernaut\\Module\\ClaimBatcher\\": "src/"
         }
+    },
+    "conflict": {
+        "openemr/openemr": "<8.0.0"
+    },
+    "homepage": "https://github.com/juggernautsei/oe-auto-claim-batch-generator",
+    "support": {
+        "issues": "https://github.com/juggernautsei/oe-auto-claim-batch-generator/issues",
+        "source": "https://github.com/juggernautsei/oe-auto-claim-batch-generator"
     }
 }

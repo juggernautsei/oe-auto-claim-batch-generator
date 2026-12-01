@@ -1,21 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Juggernaut\Module\ClaimBatcher\Services;
+
+use OpenEMR\Common\Database\QueryUtils;
 
 class ClaimsBatchQuery
 {
     private string $fromDate;
     private string $toDate;
 
-    //set the from and to date
     public function __construct()
     {
-        $yesterday = date('Y-m-d', strtotime('-5 day'));
-        $this->fromDate = $yesterday . ' 00:00:00';
-        $this->toDate = date('Y-m-d') .' 23:59:59';
+        $lookback = date('Y-m-d', strtotime('-5 day'));
+        $this->fromDate = $lookback . ' 00:00:00';
+        $this->toDate = date('Y-m-d') . ' 23:59:59';
     }
 
-    //return the claims batch query
     private function getClaimsBatchQuery(): string
     {
         return "SELECT distinct form_encounter.date AS enc_date, form_encounter.pid AS enc_pid,
@@ -35,16 +37,13 @@ class ClaimsBatchQuery
                           ORDER BY form_encounter.provider_id, form_encounter.encounter, form_encounter.pid, billing.code_type, billing.code ASC";
     }
 
-    //return the claims to be batched
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function executeClaimsQuery(): array
     {
-        $query = $this->getClaimsBatchQuery();
         $params = ['%', $this->fromDate, $this->toDate];
-        $claimsToBeBatched = [];
-        $results = sqlStatement($query, $params);
-        while ($row = sqlFetchArray($results)) {
-            $claimsToBeBatched[] = $row;
-        }
-        return $claimsToBeBatched;
+        $records = QueryUtils::fetchRecords($this->getClaimsBatchQuery(), $params);
+        return is_array($records) ? $records : [];
     }
 }

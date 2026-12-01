@@ -3,11 +3,18 @@
 /**
  * Background-service entry: build and submit an X12 claim batch.
  *
- * package   OpenEMR
- * link      http://www.open-emr.org
- * author    Sherwin Gaddis <sherwingaddis@gmail.com>
- * Copyright (c) 2023-2026.
+ * OpenEMR 8.x compatible (QueryUtils + OEGlobalsBag via OeContext).
+ * Entry points still bootstrap via globals.php (required for background services).
+ *
+ * @package   OpenEMR
+ * @author    Sherwin Gaddis <sherwingaddis@gmail.com>
+ * @copyright 2023-2026
  */
+
+// Background service bootstrap — $ignoreAuth may already be set by the runner.
+if (!defined('OPENEMR_BASE_OPENEMR')) {
+    // no-op marker for static analysis
+}
 
 require_once dirname(__FILE__, 5) . '/globals.php';
 
@@ -15,6 +22,7 @@ use Juggernaut\Module\ClaimBatcher\Services\ClaimsBatchQuery;
 use Juggernaut\Module\ClaimBatcher\Services\ClaimValidator;
 use Juggernaut\Module\ClaimBatcher\Services\NotificationService;
 use Juggernaut\Module\ClaimBatcher\Services\ProcessArrayGenerator;
+use Juggernaut\Module\ClaimBatcher\Util\OeContext;
 use OpenEMR\Billing\BillingProcessor\BillingProcessor;
 use OpenEMR\Common\Logging\SystemLogger;
 
@@ -23,17 +31,14 @@ use OpenEMR\Common\Logging\SystemLogger;
  */
 function claim_batch_log_file(): string
 {
-    $logDir = rtrim((string) ($GLOBALS['OE_SITE_DIR'] ?? ''), DIRECTORY_SEPARATOR)
-        . DIRECTORY_SEPARATOR . 'documents'
-        . DIRECTORY_SEPARATOR . 'temp';
+    $siteDir = OeContext::siteDir();
+    if ($siteDir === '') {
+        return sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'billingProcessorClaim.log';
+    }
 
-    if ($logDir === DIRECTORY_SEPARATOR . 'documents' . DIRECTORY_SEPARATOR . 'temp') {
-        // OE_SITE_DIR missing; fall back to system temp (should not happen in normal OE runs).
-        $logDir = sys_get_temp_dir();
-    } elseif (!is_dir($logDir)) {
-        if (!@mkdir($logDir, 0755, true) && !is_dir($logDir)) {
-            $logDir = sys_get_temp_dir();
-        }
+    $logDir = $siteDir . DIRECTORY_SEPARATOR . 'documents' . DIRECTORY_SEPARATOR . 'temp';
+    if (!is_dir($logDir) && !@mkdir($logDir, 0755, true) && !is_dir($logDir)) {
+        return sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'billingProcessorClaim.log';
     }
 
     return $logDir . DIRECTORY_SEPARATOR . 'billingProcessorClaim.log';

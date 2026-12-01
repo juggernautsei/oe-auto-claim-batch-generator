@@ -17,9 +17,10 @@ use OpenEMR\Common\Acl\AclMain;
 use OpenEMR\Common\Csrf\CsrfUtils;
 use OpenEMR\Common\Twig\TwigContainer;
 use OpenEMR\Core\Header;
+use Juggernaut\Module\ClaimBatcher\Util\OeContext;
 
 if (!AclMain::aclCheckCore('acct', 'rep_a') && !AclMain::aclCheckCore('admin', 'super')) {
-    echo (new TwigContainer(null, $GLOBALS['kernel']))->getTwig()->render(
+    echo (new TwigContainer(null, OeContext::get('kernel')))->getTwig()->render(
         'core/unauthorized.html.twig',
         ['pageTitle' => xl('Auto Claim Batching')]
     );

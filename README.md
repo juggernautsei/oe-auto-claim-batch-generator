@@ -3,7 +3,7 @@
 Automates generation of X12 claim batches for encounters that are ready to bill, reducing manual work in OpenEMR’s billing workflow.
 
 **Module Manager name:** Auto Claim Batching v1.1  
-**Package version:** 1.1.0 (`version.php`)  
+**Package version:** 2.0.0 (`version.php`) — OpenEMR **8.x**  
 **Namespace:** `Juggernaut\Module\ClaimBatcher`  
 **Author:** Sherwin Gaddis
 
@@ -19,26 +19,24 @@ Automates generation of X12 claim batches for encounters that are ready to bill,
 
 | Target | Status |
 |--------|--------|
-| **OpenEMR 7.0.x** (including 7.0.2 / 7.0.3) | **Supported** — this release is built for the 7.0 custom-modules runtime |
-| OpenEMR **8.0+** (including 8.2.0) | **Not supported / not tested** |
+| OpenEMR **8.0+** (including 8.2.x) | **Supported** — v2.0.x line |
+| OpenEMR **7.0.x** | Use **v1.1.x** release / branch (legacy SQL + raw session) |
 
-### Why 7.0.x only
+### OpenEMR 8.x runtime notes
 
-This module uses the OpenEMR **7.0.x** application patterns:
+This **v2.0.0** line targets OpenEMR 8.x application patterns:
 
-- `require` of `interface/globals.php`
-- Direct `$_SESSION` access for CLI automation (`authUser`, site context)
-- `$GLOBALS` values such as `OE_SITE_DIR` and `kernel`
-- Legacy SQL helpers (`sqlQuery` / `sqlStatement` / `sqlFetchArray`)
-- Core `OpenEMR\Billing\BillingProcessor\BillingProcessor` as shipped with 7.0.x
+- `OpenEMR\Common\Database\QueryUtils` instead of legacy `sqlQuery` / `sqlStatement` / `sqlFetchArray`
+- `OEGlobalsBag` / `OeContext` instead of direct `$GLOBALS` access for site paths and kernel
+- `SessionUtil` / session wrapper for CLI automation identity (no raw `$_SESSION` writes when the wrapper is available)
+- Core `OpenEMR\Billing\BillingProcessor\BillingProcessor` (verified present on current 8.x trees)
+- Entry scripts still bootstrap OpenEMR via `interface/globals.php` with `$ignoreAuth` / `$sessionAllowWrite` where required (background service + CLI)
 
-OpenEMR **8.x** is moving to a global-bag / session-wrapper model and away from including `globals.php` in application scripts. A future major release (for example **v2.x** on an `openemr-8` branch) is the right place for those APIs—not this 1.1.x line.
-
-### Runtime notes (7.0.x)
+### Runtime notes
 
 - Install path: `interface/modules/custom_modules/oe-auto-claim-batch-generator`
-- PHP **8.1+** recommended (typed properties in services)
-- Multi-site: CLI requires `-s <site_id>`; background service uses the runner’s site context
+- PHP **8.1+** required
+- Multi-site: CLI requires `-s <site_id>` (no default site fallback); background service uses the runner’s site context
 
 ## Installation
 
