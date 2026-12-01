@@ -1,90 +1,97 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Juggernaut\Module\ClaimBatcher\Services;
+
+use OpenEMR\Common\Database\QueryUtils;
 
 class FormsCollection
 {
-    public function __construct()
-    {
-    }
-
+    /**
+     * @return array<string, string>
+     */
     public function getForms(): array
     {
-        // Key by directory so ClaimValidator can match forms.formdir.
-        $forms = sqlStatement(
+        $forms = QueryUtils::fetchRecords(
             "SELECT directory, name FROM `registry`
                 WHERE `directory` NOT IN ('newpatient', 'misc_billing_options', 'procedure_order', 'fee_sheet')"
         );
         $list = [];
-        while ($form = sqlFetchArray($forms)) {
+        foreach ($forms as $form) {
             if (!empty($form['directory'])) {
-                $list[$form['directory']] = $form['name'];
+                $list[(string) $form['directory']] = (string) $form['name'];
             }
         }
         return $list;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getLbfForms(): array
     {
-        $forms = sqlStatement(
+        $forms = QueryUtils::fetchRecords(
             "SELECT grp_form_id, grp_title FROM `layout_group_properties`
                 WHERE `grp_form_id` LIKE 'LBF%'"
         );
         $list = [];
-        while ($form = sqlFetchArray($forms)) {
-            $list[$form['grp_form_id']] = $form['grp_title'];
+        foreach ($forms as $form) {
+            $list[(string) $form['grp_form_id']] = (string) $form['grp_title'];
         }
         return $list;
     }
 
+    /**
+     * @param list<string> $formIds
+     */
     public function saveSelectedForms(array $formIds): bool
     {
-        // Clear existing selections first
         $this->clearSelectedForms();
-        
-        // Insert new selections
+
         foreach ($formIds as $formId) {
-            // Get form name
-            $formName = $this->getFormName($formId);
-            if ($formName) {
-                $sql = "INSERT INTO `module_auto_claim_batch_selected_forms` (`form_id`, `form_name`) VALUES (?, ?)";
-                sqlStatement($sql, [$formId, $formName]);
+            $formName = $this->getFormName((string) $formId);
+            if ($formName !== null) {
+                QueryUtils::sqlStatementThrowException(
+                    'INSERT INTO `module_auto_claim_batch_selected_forms` (`form_id`, `form_name`) VALUES (?, ?)',
+                    [(string) $formId, $formName]
+                );
             }
         }
         return true;
     }
-    
+
     public function clearSelectedForms(): void
     {
-        $sql = "DELETE FROM `module_auto_claim_batch_selected_forms`";
-        sqlStatement($sql);
+        QueryUtils::sqlStatementThrowException('DELETE FROM `module_auto_claim_batch_selected_forms`');
     }
-    
+
+    /**
+     * @return list<string>
+     */
     public function getSelectedForms(): array
     {
-        $sql = "SELECT `form_id` FROM `module_auto_claim_batch_selected_forms`";
-        $result = sqlStatement($sql);
+        $rows = QueryUtils::fetchRecords('SELECT `form_id` FROM `module_auto_claim_batch_selected_forms`');
         $selectedForms = [];
-        while ($row = sqlFetchArray($result)) {
-            $selectedForms[] = $row['form_id'];
+        foreach ($rows as $row) {
+            $selectedForms[] = (string) $row['form_id'];
         }
         return $selectedForms;
     }
-    
-    private function getFormName($formId): ?string
+
+    private function getFormName(string $formId): ?string
     {
-        // Standard forms are stored by registry directory (matches forms.formdir).
-        $sql = "SELECT name FROM `registry` WHERE directory = ?";
-        $result = sqlQuery($sql, [$formId]);
-        if (!empty($result['name'])) {
-            return $result['name'];
+        $result = QueryUtils::querySingleRow('SELECT name FROM `registry` WHERE directory = ?', [$formId]);
+        if (is_array($result) && !empty($result['name'])) {
+            return (string) $result['name'];
         }
 
-        // LBF forms are stored by grp_form_id (e.g. LBFxxx).
-        $sql = "SELECT grp_title FROM `layout_group_properties` WHERE grp_form_id = ?";
-        $result = sqlQuery($sql, [$formId]);
-        if (!empty($result['grp_title'])) {
-            return $result['grp_title'];
+        $result = QueryUtils::querySingleRow(
+            'SELECT grp_title FROM `layout_group_properties` WHERE grp_form_id = ?',
+            [$formId]
+        );
+        if (is_array($result) && !empty($result['grp_title'])) {
+            return (string) $result['grp_title'];
         }
 
         return null;

@@ -30,8 +30,8 @@
     $classLoader->registerNamespaceIfNotExists("Juggernaut\\Module\\ClaimBatcher", __DIR__ . DIRECTORY_SEPARATOR . 'src');
 */
 
+use OpenEMR\Common\Database\QueryUtils;
 use OpenEMR\Core\AbstractModuleActionListener;
-use OpenEMR\Modules\WenoModule\Services\ModuleService;
 
 /* Allows maintenance of background tasks depending on Module Manager action. */
 
@@ -123,8 +123,8 @@ class ModuleManagerListener extends AbstractModuleActionListener
         $logMessage = 'Claim Batching Background tasks have been enabled';
         // Register background services
         $sql = "UPDATE `background_services` SET `active` = '1' WHERE `name` = ?";
-        $status = sqlQuery($sql, array('claimsBatching'));
-        error_log($logMessage . ' ' . text($status));
+        QueryUtils::sqlStatementThrowException($sql, ['claimsBatching']);
+        error_log($logMessage);
         // Return the current action status from Module Manager in case of error from its action.
         return $currentActionStatus;
     }
@@ -140,8 +140,8 @@ class ModuleManagerListener extends AbstractModuleActionListener
         $logMessage = 'Claim Batching Background tasks have been disabled';
         // Register background services
         $sql = "UPDATE `background_services` SET `active` = '0' WHERE `name` = ?";
-        $status = sqlQuery($sql, array('claimsBatching'));
-        error_log($logMessage . ' ' . text($status));
+        QueryUtils::sqlStatementThrowException($sql, ['claimsBatching']);
+        error_log($logMessage);
         return $currentActionStatus;
     }
 
@@ -157,7 +157,7 @@ class ModuleManagerListener extends AbstractModuleActionListener
          */
         $logMessage = 'Claim Batching background services have been removed'; // Initialize an empty string to store log messages
         $sql = "DELETE FROM `background_services` WHERE `name` = ?";
-        sqlQuery($sql, array('claimsBatching'));
+        QueryUtils::sqlStatementThrowException($sql, ['claimsBatching']);
         error_log(text($logMessage));
         return $currentActionStatus;
     }

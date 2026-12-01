@@ -10,7 +10,9 @@
 
 namespace Juggernaut\Module\ClaimBatcher\Services;
 
+use OpenEMR\Common\Database\QueryUtils;
 use OpenEMR\Common\Logging\SystemLogger;
+use Juggernaut\Module\ClaimBatcher\Util\OeContext;
 
 /**
  * Class NotificationService
@@ -49,13 +51,7 @@ class NotificationService
     public function __construct()
     {
         $this->logger = new SystemLogger();
-        if (!empty($_SESSION['site_id'])) {
-            $this->siteId = (string) $_SESSION['site_id'];
-        } elseif (!empty($GLOBALS['OE_SITE_DIR'])) {
-            $this->siteId = basename((string) $GLOBALS['OE_SITE_DIR']);
-        } else {
-            $this->siteId = 'unknown';
-        }
+        $this->siteId = OeContext::siteId();
         $this->stats['batch_date'] = date('Y-m-d H:i:s');
         $this->initializeRecipients();
     }
@@ -69,9 +65,8 @@ class NotificationService
     {
         // Try to get billing admin users from database
         $sql = "SELECT email FROM users WHERE abook_type='bill' AND email != ''";
-        $result = sqlStatement($sql);
-
-        while ($row = sqlFetchArray($result)) {
+        $rows = QueryUtils::fetchRecords($sql);
+        foreach ($rows as $row) {
             if (!empty($row['email'])) {
                 $this->recipients[] = $row['email'];
             }
@@ -185,7 +180,16 @@ class NotificationService
             $this->logger->debug("NotificationService: Would have sent notification if recipients were configured");
             
             // Also write to a specific notification log file for future reference
-            $notificationLog = $GLOBALS['OE_SITE_DIR'] . "/documents/temp/claim_notifications.log";
+            $siteDir = OeContext::siteDir();
+            if ($siteDir !== '') {
+                $tmpDir = $siteDir . '/documents/temp';
+                if (!is_dir($tmpDir)) {
+                    @mkdir($tmpDir, 0755, true);
+                }
+                $notificationLog = $tmpDir . '/claim_notifications.log';
+            } else {
+                $notificationLog = sys_get_temp_dir() . '/claim_notifications.log';
+            }
             file_put_contents($notificationLog, "\n--- " . date('Y-m-d H:i:s') . " ---\n", FILE_APPEND);
             file_put_contents($notificationLog, "Subject: " . $subject . "\n", FILE_APPEND);
             file_put_contents($notificationLog, "Body: " . strip_tags($body) . "\n", FILE_APPEND);
@@ -195,7 +199,8 @@ class NotificationService
         }
 
         // Configure email parameters
-        $headers = "From: " . ($GLOBALS['practice_return_email_path'] ?? 'noreply@openemr.org') . "\r\n";
+        $from = (string) OeContext::get('practice_return_email_path', 'noreply@openemr.org');
+        $headers = "From: " . $from . "\r\n";
         if ($isHTML) {
             $headers .= "MIME-Version: 1.0\r\n";
             $headers .= "Content-type: text/html; charset=utf-8\r\n";
