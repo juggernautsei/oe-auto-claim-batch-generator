@@ -7,6 +7,17 @@ Automates generation of X12 claim batches for encounters that are ready to bill,
 **Namespace:** `Juggernaut\Module\ClaimBatcher`  
 **Author:** Sherwin Gaddis
 
+## Packagist
+
+```bash
+composer require juggernautsei/oe-auto-claim-batch-generator:^2.0.0
+```
+
+- Package: https://packagist.org/packages/juggernautsei/oe-auto-claim-batch-generator
+- OpenEMR **8.x** → `^2.0.0`
+- OpenEMR **7.0.x** → `^1.1.0`
+
+
 ## What it does
 
 1. Selects recent encounters with unbilled (or reprocessable) billing lines.
@@ -258,7 +269,7 @@ Before enabling in production:
 | Notifications unused | Wired into `doBatching()` empty/complete paths |
 | Config page ACL | `setup.php` requires `acct`/`rep_a` or `admin`/`super` |
 | No menu item | Reports → Auto Claim Batch |
-| composer / version / license | `juggernautsei/...`, GPL-3.0-only, version 1.1.0 |
+| composer / version / license | `juggernautsei/...`, GPL-3.0-only, version 2.0.0 |
 | Legacy `saveForm()` | Removed |
 
 ## Security notes
@@ -286,7 +297,7 @@ Suggested next improvements:
 1. Make lookback days configurable from the module config UI.
 2. Prefer OpenEMR mail/MyMailer over raw `mail()` if available in target versions.
 3. Add automated tests around ClaimValidator form matching and payer resolution.
-4. Publish GitHub release `v1.1.0` when ready.
+4. Publish GitHub release `v2.0.0` when ready.
 
 ## License
 
