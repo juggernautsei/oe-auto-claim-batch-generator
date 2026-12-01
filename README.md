@@ -2,7 +2,7 @@
 
 Automates generation of X12 claim batches for encounters that are ready to bill, reducing manual work in OpenEMR’s billing workflow.
 
-**Module Manager name:** Auto Claim Batching v1.1  
+**Module Manager name:** Auto Claim Batching v2.0  
 **Package version:** 2.0.0 (`version.php`) — OpenEMR **8.x**  
 **Namespace:** `Juggernaut\Module\ClaimBatcher`  
 **Author:** Sherwin Gaddis
@@ -297,7 +297,7 @@ Suggested next improvements:
 1. Make lookback days configurable from the module config UI.
 2. Prefer OpenEMR mail/MyMailer over raw `mail()` if available in target versions.
 3. Add automated tests around ClaimValidator form matching and payer resolution.
-4. Publish GitHub release `v2.0.0` when ready.
+4. GitHub release `v2.0.0` published for OpenEMR 8.x.
 
 ## License
 
